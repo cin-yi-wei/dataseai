@@ -54,15 +54,16 @@ func handleImport(d Deps) http.HandlerFunc {
 			})
 			return
 		}
+		csvFile := skipUTF8BOM(f)
 		switch cs.Dialect.Engine() {
 		case db.EnginePostgres:
-			inserted, errs, err = pgdialect.ImportCSV(ctx, cs.DB, f, schema, table)
+			inserted, errs, err = pgdialect.ImportCSV(ctx, cs.DB, csvFile, schema, table)
 		case db.EngineMSSQL:
-			inserted, errs, err = mssqldialect.ImportCSV(ctx, cs.DB, f, schema, table)
+			inserted, errs, err = mssqldialect.ImportCSV(ctx, cs.DB, csvFile, schema, table)
 		case db.EngineBytehouse:
-			inserted, errs, err = bhdialect.ImportCSV(ctx, cs.DB, f, schema, table)
+			inserted, errs, err = bhdialect.ImportCSV(ctx, cs.DB, csvFile, schema, table)
 		default:
-			inserted, errs, err = mysqldialect.ImportCSV(ctx, cs.DB, f, schema, table)
+			inserted, errs, err = mysqldialect.ImportCSV(ctx, cs.DB, csvFile, schema, table)
 		}
 		recordDMLAudit(d, r, cs, schema, table, db.OpInsert,
 			"IMPORT CSV → "+schema+"."+table, int64(inserted), err)

@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"time"
 
@@ -32,6 +33,9 @@ func handleExport(d Deps) http.HandlerFunc {
 		case "csv":
 			w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 			w.Header().Set("Content-Disposition", `attachment; filename="`+table+`.csv"`)
+			if _, err := io.WriteString(w, utf8BOM); err != nil {
+				return
+			}
 			var err error
 			switch cs.Dialect.Engine() {
 			case db.EnginePostgres:
